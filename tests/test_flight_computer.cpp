@@ -4,6 +4,7 @@
 #include "FlightComputer.h"
 #include "FlightDataRecorder.h"
 #include "FlightInvestigator.h"
+#include "SatelliteSimulator.h"
 
 #include <cmath>
 #include <cstdio>
@@ -491,6 +492,34 @@ bool testInvestigatorUpperBoundary() {
             result.outOfRange == true;
 }
 
+bool testSatelliteBatteryDischarge() {
+    SatelliteSimulator simulator;
+
+    simulator.update(5.0);
+
+    return std::abs(
+        simulator.getState().battery_voltage - 8.45
+    ) < 0.000001;
+}
+
+bool testSatelliteMultipleUpdates() {
+    SatelliteSimulator simulator1;
+    SatelliteSimulator simulator2;
+
+    simulator1.update(2.0);
+    simulator1.update(3.0);
+    simulator1.update(5.0);
+
+    simulator2.update(10.0);
+
+    return std::abs(
+        simulator1.getState().battery_voltage - simulator2.getState().battery_voltage
+    ) < 0.000001 &&
+    std::abs(
+        simulator1.getState().battery_voltage - 8.40
+    ) < 0.000001;
+}
+
 int main() {
     int passed = 0;
 
@@ -614,9 +643,22 @@ int main() {
         std::cout << "[FAIL] Investigator Upper Boundary\n";
     }
 
+    if (testSatelliteBatteryDischarge()) {
+        std::cout << "[PASS] Satellite Battery Discharge\n";
+        ++passed;
+    } else {
+        std::cout << "[FAIL] Satellite Battery Discharge\n";
+    }
+
+    if (testSatelliteMultipleUpdates()) {
+        std::cout << "[PASS] Satellite Multiple Updates\n";
+        ++passed;
+    } else {
+        std::cout << "[FAIL] Satellite Multiple Updates\n";
+    }
 
     std::cout << "\nTests passed: "
-              << passed << "/17\n";
+              << passed << "/19\n";
 
-    return passed == 17 ? 0 : 1;
+    return passed == 19 ? 0 : 1;
 }

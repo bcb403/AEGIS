@@ -25,6 +25,7 @@ add_executable(aegis_tests
     src/FlightComputer.cpp
     src/FlightDataRecorder.cpp
     src/FlightInvestigator.cpp
+    src/SatelliteSimulator.cpp
 )
 
 target_include_directories(aegis_tests PRIVATE include)
