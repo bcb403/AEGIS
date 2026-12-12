@@ -520,6 +520,16 @@ bool testSatelliteMultipleUpdates() {
     ) < 0.000001;
 }
 
+bool testSatelliteTemperatureIncrease() {
+    SatelliteSimulator simulator;
+
+    simulator.update(10.0);
+
+    return std::abs(
+        simulator.getState().temperature_c - 25.8
+    ) < 0.000001;
+}
+
 int main() {
     int passed = 0;
 
@@ -657,8 +667,15 @@ int main() {
         std::cout << "[FAIL] Satellite Multiple Updates\n";
     }
 
-    std::cout << "\nTests passed: "
-              << passed << "/19\n";
+    if (testSatelliteTemperatureIncrease()) {
+        std::cout << "[PASS] Satellite Temperature Increase\n";
+        ++passed;
+    } else {
+        std::cout << "[FAIL] Satellite Temperature Increase\n";
+    }
 
-    return passed == 19 ? 0 : 1;
+    std::cout << "\nTests passed: "
+              << passed << "/20\n";
+
+    return passed == 20 ? 0 : 1;
 }

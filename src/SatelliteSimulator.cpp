@@ -11,4 +11,7 @@ const SatelliteState& SatelliteSimulator::getState() const {
 void SatelliteSimulator::update(double deltaTimeSec) {
     double voltageLost = 0.01 * deltaTimeSec;
     state.battery_voltage -= voltageLost;
+
+    double temperatureIncrease = 0.05 * deltaTimeSec;
+    state.temperature_c += temperatureIncrease;
 }
