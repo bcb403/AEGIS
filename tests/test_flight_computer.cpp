@@ -4,6 +4,7 @@
 #include "FlightComputer.h"
 #include "FlightDataRecorder.h"
 #include "FlightInvestigator.h"
+#include "SatelliteComputer.h"
 #include "SatelliteSimulator.h"
 
 #include <cmath>
@@ -530,6 +531,53 @@ bool testSatelliteTemperatureIncrease() {
     ) < 0.000001;
 }
 
+bool testSatelliteSampleCount() {
+    SatelliteSimulator simulator;
+    SatelliteComputer computer;
+
+    computer.sample(simulator, 0.0);
+    computer.sample(simulator, 5.0);
+    computer.sample(simulator, 10.0);
+
+    return computer.getSampleCount() == 3;
+}
+
+bool testSatelliteTimestamps() {
+    SatelliteSimulator simulator;
+    SatelliteComputer computer;
+
+    computer.sample(simulator, 0.0);
+    computer.sample(simulator, 5.0);
+    computer.sample(simulator, 10.0);
+
+    const auto& samples = computer.getSamples();
+
+    return samples.size() == 3 &&
+        samples[0].timestamp_sec == 0.0 &&
+        samples[1].timestamp_sec == 5.0 &&
+        samples[2].timestamp_sec == 10.0;
+}
+
+bool testSatelliteHistoricalStateIntegrity() {
+    SatelliteSimulator simulator;
+    SatelliteComputer computer;
+
+    computer.sample(simulator, 0.0);
+    simulator.update(10.0);
+    computer.sample(simulator, 10.0);
+
+    const auto& samples = computer.getSamples();
+
+    return samples.size() == 2 &&
+        samples[0].timestamp_sec == 0.0 &&
+        samples[1].timestamp_sec == 10.0 &&
+        std::abs(samples[0].state.battery_voltage - 8.5) < 0.000001 &&
+        std::abs(samples[1].state.battery_voltage - 8.4) < 0.000001 &&
+        std::abs(samples[0].state.temperature_c - 25.3) < 0.000001 &&
+        std::abs(samples[1].state.temperature_c - 25.8) < 0.000001; 
+
+}
+
 int main() {
     int passed = 0;
 
@@ -674,8 +722,29 @@ int main() {
         std::cout << "[FAIL] Satellite Temperature Increase\n";
     }
 
-    std::cout << "\nTests passed: "
-              << passed << "/20\n";
+    if (testSatelliteSampleCount()) {
+        std::cout << "[PASS] Satellite Sample Count\n";
+        ++passed;
+    } else {
+        std::cout << "[FAIL] Satellite Sample Count\n";
+    }
 
-    return passed == 20 ? 0 : 1;
+    if (testSatelliteTimestamps()) {
+        std::cout << "[PASS] Satellite Timestamps\n";
+        ++passed;
+    } else {
+        std::cout << "[FAIL] Satellite Timestamps\n";
+    }
+
+     if (testSatelliteHistoricalStateIntegrity()) {
+        std::cout << "[PASS] Satellite Historical State Integrity\n";
+        ++passed;
+    } else {
+        std::cout << "[FAIL] Satellite Historical State Integrity\n";
+    }
+
+    std::cout << "\nTests passed: "
+              << passed << "/23\n";
+
+    return passed == 23 ? 0 : 1;
 }
